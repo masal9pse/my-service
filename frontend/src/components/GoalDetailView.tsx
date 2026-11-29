@@ -9,9 +9,9 @@ import {
   RefreshCw, 
   Terminal, 
   ArrowRight, 
-  Loader2, 
   User
 } from 'lucide-react'
+import { CreateTodoModal } from './CreateTodoModal'
 
 interface GoalDetailViewProps {
   goal: Goal
@@ -33,9 +33,7 @@ export function GoalDetailView({
   onCreateTodo,
 }: GoalDetailViewProps) {
   const [searchQuery, setSearchQuery] = useState('')
-  const [newDescription, setNewDescription] = useState('')
-  const [submitting, setSubmitting] = useState(false)
-  const [createError, setCreateError] = useState<string | null>(null)
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
 
   // この目標に紐づくTodoを抽出
   const goalTodos = items.filter((item) => item.goal_id === goal.id)
@@ -49,22 +47,6 @@ export function GoalDetailView({
       (item.description && item.description.toLowerCase().includes(query))
     )
   })
-
-  const handleCreateSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!newDescription.trim()) return
-
-    setSubmitting(true)
-    setCreateError(null)
-    try {
-      await onCreateTodo(newDescription.trim(), goal.id)
-      setNewDescription('')
-    } catch (err: unknown) {
-      setCreateError(err instanceof Error ? err.message : 'Todoの作成に失敗しました')
-    } finally {
-      setSubmitting(false)
-    }
-  }
 
   return (
     <div className="flex flex-col gap-6 w-full max-w-4xl mx-auto py-6 px-4">
@@ -118,47 +100,31 @@ export function GoalDetailView({
         </div>
       </div>
 
-      {/* 2. この目標専用の新規Todo追加フォーム */}
-      <form onSubmit={handleCreateSubmit} className="p-5 rounded-2xl bg-zinc-900/80 border border-zinc-800 backdrop-blur-sm space-y-3">
-        <div className="flex items-center justify-between text-xs font-semibold text-zinc-200">
-          <div className="flex items-center gap-2">
-            <Plus className="w-4 h-4 text-cyan-400" />
-            <span>「{goal.nickname}」として新しい頑張りを記録</span>
+      {/* 2. この目標専用の新規Todo追加トリガー */}
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 sm:p-5 rounded-2xl bg-zinc-900/80 border border-zinc-800 backdrop-blur-sm">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-cyan-950/80 border border-cyan-500/40 flex items-center justify-center text-cyan-400 shrink-0">
+            <Plus className="w-5 h-5" />
           </div>
-          <span className="text-[11px] text-zinc-500 font-normal">Markdown対応</span>
+          <div>
+            <p className="text-sm font-semibold text-zinc-100">
+              「{goal.nickname}」として新しい頑張りを記録
+            </p>
+            <p className="text-xs text-zinc-400 mt-0.5">
+              大きなフォームでMarkdownを使って快適に入力できます
+            </p>
+          </div>
         </div>
 
-        <div className="flex flex-col sm:flex-row gap-2">
-          <textarea
-            value={newDescription}
-            onChange={(e) => setNewDescription(e.target.value)}
-            placeholder={`「${goal.title}」に関するTodoや頑張ったことを記録...`}
-            rows={2}
-            disabled={submitting}
-            className="flex-1 px-3.5 py-2.5 bg-zinc-950/80 border border-zinc-800 rounded-xl text-xs text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-cyan-500/60 transition resize-none disabled:opacity-50"
-          />
-          <button
-            type="submit"
-            disabled={submitting || !newDescription.trim()}
-            className="px-5 py-2.5 self-end sm:self-auto rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-medium transition disabled:opacity-50 flex items-center justify-center gap-1.5 shrink-0 shadow-sm shadow-cyan-950/50"
-          >
-            {submitting ? (
-              <>
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                <span>記録中...</span>
-              </>
-            ) : (
-              <>
-                <Plus className="w-3.5 h-3.5" />
-                <span>追加する</span>
-              </>
-            )}
-          </button>
-        </div>
-        {createError && (
-          <p className="text-xs text-red-400">{createError}</p>
-        )}
-      </form>
+        <button
+          type="button"
+          onClick={() => setIsCreateModalOpen(true)}
+          className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold transition flex items-center justify-center gap-1.5 shadow-md shadow-cyan-950/50 shrink-0"
+        >
+          <Plus className="w-4 h-4" />
+          <span>Todoを追加する</span>
+        </button>
+      </div>
 
       {/* 3. 検索ツールバー */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
@@ -193,11 +159,20 @@ export function GoalDetailView({
         <div className="text-center py-14 border border-dashed border-zinc-800 rounded-2xl p-8 bg-zinc-900/20">
           <Terminal className="w-8 h-8 mx-auto text-zinc-600 mb-3" />
           <p className="text-zinc-300 text-sm font-medium">Todoがまだ登録されていません。</p>
-          <p className="text-zinc-500 text-xs mt-1">
+          <p className="text-zinc-500 text-xs mt-1 mb-4">
             {searchQuery 
               ? '検索条件に一致するTodoはありませんでした。' 
-              : '上のフォームから「' + goal.nickname + '」としての最初の頑張りを記録してみましょう。'}
+              : '「' + goal.nickname + '」としての最初の頑張りを記録してみましょう。'}
           </p>
+          {!searchQuery && (
+            <button
+              onClick={() => setIsCreateModalOpen(true)}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold transition shadow-md shadow-cyan-950/50"
+            >
+              <Plus className="w-4 h-4" />
+              <span>最初のTodoを追加</span>
+            </button>
+          )}
         </div>
       )}
 
@@ -239,6 +214,15 @@ export function GoalDetailView({
           })}
         </div>
       )}
+
+      {/* Todo作成モーダル */}
+      <CreateTodoModal
+        isOpen={isCreateModalOpen}
+        onClose={() => setIsCreateModalOpen(false)}
+        onSubmit={(desc) => onCreateTodo(desc, goal.id)}
+        goalTitle={goal.title}
+        goalNickname={goal.nickname}
+      />
     </div>
   )
 }
