@@ -8,9 +8,7 @@ import {
   Search, 
   RefreshCw, 
   Terminal, 
-  FileText, 
   ArrowRight, 
-  Hash, 
   Loader2, 
   User
 } from 'lucide-react'
@@ -219,20 +217,6 @@ export function GoalDetailView({
               >
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex-1 min-w-0">
-                    <div className="flex flex-wrap items-center gap-2 text-xs font-mono mb-2">
-                      <span 
-                        className="flex items-center gap-0.5 text-cyan-400 bg-cyan-950/60 px-2 py-0.5 rounded border border-cyan-800/40"
-                        title={item.id}
-                      >
-                        <Hash className="w-3 h-3" />
-                        {item.id.length > 8 ? item.id.slice(0, 8) : item.id}
-                      </span>
-
-                      <span className="text-zinc-500 flex items-center gap-1">
-                        <FileText className="w-3.5 h-3.5" />
-                        todo-{item.id.length > 8 ? item.id.slice(0, 8) : item.id}.md
-                      </span>
-                    </div>
 
                     <h3 className="text-sm font-semibold text-zinc-100 group-hover:text-cyan-200 transition line-clamp-1">
                       {firstLine.replace(/^#+\s*/, '')}

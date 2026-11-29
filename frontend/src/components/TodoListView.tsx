@@ -1,19 +1,13 @@
-import { useState } from 'react'
 import { Goal, Todo } from '../types'
 import { 
   ArrowRight, 
-  Search, 
-  RefreshCw, 
   AlertCircle, 
-  Hash, 
   Terminal, 
-  Plus, 
   Lock, 
   LogIn, 
   UserPlus,
   Target,
-  User,
-  Sparkles
+  User
 } from 'lucide-react'
 
 interface TodoListViewProps {
@@ -24,7 +18,7 @@ interface TodoListViewProps {
   onRefresh: () => void
   onSelectTodo: (id: string) => void
   onSelectGoal: (goalId: string) => void
-  onOpenCreateGoal: () => void
+  onOpenCreateGoal?: () => void
   isLoggedIn: boolean
   onOpenLogin: () => void
   onOpenRegister?: () => void
@@ -38,31 +32,13 @@ export function TodoListView({
   onRefresh,
   onSelectTodo,
   onSelectGoal,
-  onOpenCreateGoal,
   isLoggedIn,
   onOpenLogin,
   onOpenRegister,
 }: TodoListViewProps) {
-  const [searchQuery, setSearchQuery] = useState('')
-
   // 目標IDマップ（表示用）
   const goalMap = new Map<string, Goal>()
   goals.forEach((g) => goalMap.set(g.id, g))
-
-  // 検索フィルター
-  const filteredItems = items.filter((item) => {
-    if (!searchQuery.trim()) return true
-    const query = searchQuery.toLowerCase()
-    const nickname = (item.goal_nickname || goalMap.get(item.goal_id || '')?.nickname || '').toLowerCase()
-    const title = (item.goal_title || goalMap.get(item.goal_id || '')?.title || '').toLowerCase()
-
-    return (
-      item.id.toLowerCase().includes(query) ||
-      (item.description && item.description.toLowerCase().includes(query)) ||
-      nickname.includes(query) ||
-      title.includes(query)
-    )
-  })
 
   return (
     <div className="flex flex-col gap-6 w-full max-w-4xl mx-auto py-6 px-4">
@@ -116,101 +92,7 @@ export function TodoListView({
         </div>
       )}
 
-      {/* 2. ログイン時：目標（ペルソナ）一覧ショートカット */}
-      {isLoggedIn && (
-        <section className="p-4 sm:p-5 rounded-2xl bg-zinc-900/50 border border-zinc-800/80 backdrop-blur-sm space-y-3">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Target className="w-4 h-4 text-cyan-400" />
-              <h2 className="text-xs font-bold text-zinc-200">あなたの目標（ペルソナ）</h2>
-              <span className="text-[10px] px-2 py-0.5 rounded-full bg-cyan-950 text-cyan-400 border border-cyan-800/40 font-mono">
-                {goals.length}
-              </span>
-            </div>
-            <button
-              onClick={onOpenCreateGoal}
-              className="text-xs font-medium px-2.5 py-1 rounded-lg bg-cyan-950/80 border border-cyan-500/40 text-cyan-300 hover:bg-cyan-900/50 hover:border-cyan-400 transition flex items-center gap-1 shadow-sm"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span>目標を追加</span>
-            </button>
-          </div>
-
-          {goals.length > 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 pt-1">
-              {goals.map((g) => {
-                const count = items.filter((t) => t.goal_id === g.id).length
-                return (
-                  <button
-                    key={g.id}
-                    onClick={() => onSelectGoal(g.id)}
-                    className="p-3 rounded-xl bg-zinc-900/80 border border-zinc-800/90 hover:border-cyan-500/50 hover:bg-zinc-850 text-left transition group flex flex-col justify-between"
-                  >
-                    <div>
-                      <div className="flex items-center gap-1.5 text-cyan-400 text-xs font-semibold mb-1">
-                        <User className="w-3.5 h-3.5" />
-                        <span className="truncate">{g.nickname}</span>
-                      </div>
-                      <p className="text-xs text-zinc-300 font-medium truncate group-hover:text-cyan-200 transition">
-                        {g.title}
-                      </p>
-                    </div>
-                    <div className="flex items-center justify-between text-[11px] text-zinc-500 mt-2 font-mono">
-                      <span>{count} 件のTodo</span>
-                      <span className="text-zinc-500 group-hover:text-cyan-400 group-hover:translate-x-0.5 transition flex items-center gap-0.5">
-                        開く <ArrowRight className="w-3 h-3" />
-                      </span>
-                    </div>
-                  </button>
-                )
-              })}
-            </div>
-          ) : (
-            <div className="text-center py-4 border border-dashed border-zinc-800 rounded-xl bg-zinc-950/40">
-              <p className="text-xs text-zinc-400">まだ目標が登録されていません。</p>
-              <p className="text-[11px] text-zinc-500 mt-0.5">
-                上の「目標を追加」からペルソナ名を設定して目標を作成すると、専用の一覧画面で記録できます。
-              </p>
-            </div>
-          )}
-        </section>
-      )}
-
-      {/* 3. 単なる一覧ヘッダー & 検索バー */}
-      <div className="space-y-3 pt-2">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-cyan-400" />
-            <h2 className="text-sm font-bold text-zinc-100">すべての頑張り一覧</h2>
-            <span className="text-xs text-zinc-500 font-mono">
-              ({filteredItems.length} 件)
-            </span>
-          </div>
-
-          <button
-            onClick={onRefresh}
-            disabled={loading}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-900/80 border border-zinc-800 text-zinc-300 hover:text-white hover:bg-zinc-800 transition disabled:opacity-50 text-xs"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-cyan-400' : ''}`} />
-            <span>更新</span>
-          </button>
-        </div>
-
-        {/* 検索入力 */}
-        <div className="relative">
-          <Search className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="内容、目標ニックネーム、タイトルで検索..."
-            className="w-full pl-10 pr-4 py-2.5 bg-zinc-900/80 border border-zinc-800 rounded-xl text-xs text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-cyan-500/60 transition"
-          />
-        </div>
-      </div>
-
-      {/* 4. ローディングスケルトン */}
+      {/* 2. ローディングスケルトン */}
       {loading && (
         <div className="space-y-3">
           {[1, 2, 3, 4].map((n) => (
@@ -225,23 +107,21 @@ export function TodoListView({
         </div>
       )}
 
-      {/* 5. 空状態 */}
-      {!loading && !error && filteredItems.length === 0 && (
+      {/* 3. 空状態 */}
+      {!loading && !error && items.length === 0 && (
         <div className="text-center py-16 border border-dashed border-zinc-800 rounded-2xl p-8 bg-zinc-900/20">
           <Terminal className="w-8 h-8 mx-auto text-zinc-600 mb-3" />
           <p className="text-zinc-300 text-sm font-medium">該当するTodoは見つかりませんでした。</p>
           <p className="text-zinc-500 text-xs mt-1">
-            {searchQuery 
-              ? '検索条件を変更してみてください。' 
-              : 'まだ頑張りログが投稿されていません。目標を作成して最初のTodoを記録しましょう。'}
+            まだ頑張りログが投稿されていません。目標を作成して最初のTodoを記録しましょう。
           </p>
         </div>
       )}
 
-      {/* 6. 単なる一覧リスト */}
-      {!loading && !error && filteredItems.length > 0 && (
+      {/* 4. Todo一覧リスト */}
+      {!loading && !error && items.length > 0 && (
         <div className="space-y-3">
-          {filteredItems.map((item) => {
+          {items.map((item) => {
             const lines = (item.description || '').split('\n')
             const firstLine = lines[0] || '(説明なし)'
             const previewSnippet = lines.slice(0, 3).join('\n')
@@ -290,14 +170,6 @@ export function TodoListView({
                           <span className="max-w-[150px] truncate">{displayTitle}</span>
                         </span>
                       )}
-
-                      <span 
-                        className="flex items-center gap-0.5 text-zinc-500 bg-zinc-950/40 px-1.5 py-0.5 rounded text-[10px]"
-                        title={item.id}
-                      >
-                        <Hash className="w-2.5 h-2.5" />
-                        {item.id.length > 8 ? item.id.slice(0, 8) : item.id}
-                      </span>
                     </div>
 
                     {/* タイトル/1行目 */}
