@@ -170,6 +170,15 @@ func (h *GoalHandler) handleCreateGoal(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	trimmedNickname := strings.TrimSpace(req.Nickname)
+	if trimmedNickname == "" {
+		w.WriteHeader(http.StatusBadRequest)
+		json.NewEncoder(w).Encode(map[string]string{
+			"error": "Goal nickname cannot be empty",
+		})
+		return
+	}
+
 	trimmedTitle := strings.TrimSpace(req.Title)
 	if trimmedTitle == "" {
 		w.WriteHeader(http.StatusBadRequest)
@@ -179,7 +188,7 @@ func (h *GoalHandler) handleCreateGoal(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	item, err := h.repo.CreateGoal(r.Context(), userID, trimmedTitle, req.Description, req.Deadline)
+	item, err := h.repo.CreateGoal(r.Context(), userID, trimmedNickname, trimmedTitle, req.Description, req.Deadline)
 	if err != nil {
 		log.Printf("Error creating goal: %v\n", err)
 		w.WriteHeader(http.StatusInternalServerError)

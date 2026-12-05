@@ -18,7 +18,8 @@ import {
   UserPlus,
   Plus,
   ChevronDown,
-  Check
+  Check,
+  Target
 } from 'lucide-react'
 
 type Route = 
@@ -237,10 +238,24 @@ export default function App() {
                 >
                   <div className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse shrink-0" />
                   <User className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
-                  <span className="font-semibold text-xs max-w-[120px] sm:max-w-[160px] truncate">
-                    {activeGoal ? activeGoal.nickname : `目標を選択 (${goals.length})`}
-                  </span>
-                  <ChevronDown className={`w-3.5 h-3.5 text-cyan-400/80 transition-transform ${personaMenuOpen ? 'rotate-180' : ''}`} />
+                  {activeGoal ? (
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      <span className="font-bold text-xs max-w-[100px] sm:max-w-[140px] truncate text-cyan-100">
+                        {activeGoal.nickname || '未設定'}
+                      </span>
+                      {activeGoal.title && (
+                        <span className="flex items-center gap-1 text-[11px] text-cyan-300/80 border-l border-cyan-500/30 pl-1.5 max-w-[90px] sm:max-w-[130px] truncate">
+                          <Target className="w-3 h-3 text-cyan-400/70 shrink-0" />
+                          <span className="truncate">{activeGoal.title}</span>
+                        </span>
+                      )}
+                    </div>
+                  ) : (
+                    <span className="font-semibold text-xs max-w-[120px] sm:max-w-[160px] truncate">
+                      {`目標を選択 (${goals.length})`}
+                    </span>
+                  )}
+                  <ChevronDown className={`w-3.5 h-3.5 text-cyan-400/80 shrink-0 transition-transform ${personaMenuOpen ? 'rotate-180' : ''}`} />
                 </button>
               ) : (
                 <button
@@ -277,11 +292,14 @@ export default function App() {
                           }`}
                         >
                           <div className="min-w-0 flex-1 pr-2">
-                            <div className="flex items-center gap-1.5 font-semibold text-zinc-100 group-hover:text-cyan-300 transition">
-                              <User className="w-3 h-3 text-cyan-400 shrink-0" />
-                              <span className="truncate">{g.nickname}</span>
+                            <div className="flex items-center gap-1.5 font-bold text-zinc-100 group-hover:text-cyan-300 transition">
+                              <User className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+                              <span className="truncate">{g.nickname || '未設定'}</span>
                             </div>
-                            <p className="text-[11px] text-zinc-400 truncate mt-0.5">{g.title}</p>
+                            <div className="flex items-center gap-1.5 text-[11px] text-zinc-400 mt-1">
+                              <Target className="w-3 h-3 text-zinc-500 shrink-0" />
+                              <span className="truncate">{g.title}</span>
+                            </div>
                           </div>
                           <div className="flex items-center gap-1.5 shrink-0">
                             <span className="text-[10px] font-mono text-zinc-500">{count}件</span>

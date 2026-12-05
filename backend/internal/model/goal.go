@@ -9,6 +9,7 @@ import (
 type Goal struct {
 	ID          uuid.UUID  `json:"id"`
 	UserID      uuid.UUID  `json:"user_id"`
+	Nickname    string     `json:"nickname"`
 	Title       string     `json:"title"`
 	Description string     `json:"description"`
 	Deadline    *string    `json:"deadline,omitempty"`
@@ -19,6 +20,7 @@ type Goal struct {
 
 // CreateGoalRequest は Goal 作成リクエスト構造体
 type CreateGoalRequest struct {
+	Nickname    string  `json:"nickname"`
 	Title       string  `json:"title"`
 	Description string  `json:"description"`
 	Deadline    *string `json:"deadline,omitempty"`

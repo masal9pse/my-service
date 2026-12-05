@@ -136,7 +136,7 @@ export async function fetchGoalById(id: string, token?: string): Promise<Goal> {
 }
 
 export async function createGoal(
-  data: { title: string; description?: string; deadline?: string },
+  data: { nickname: string; title: string; description?: string; deadline?: string },
   token: string
 ): Promise<Goal> {
   const url = `${API_BASE}/api/goals`

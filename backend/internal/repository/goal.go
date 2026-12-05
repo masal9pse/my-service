@@ -13,7 +13,7 @@ import (
 type GoalRepository interface {
 	GetAllGoals(ctx context.Context, userID *uuid.UUID) ([]model.Goal, error)
 	GetGoalByID(ctx context.Context, id uuid.UUID) (*model.Goal, error)
-	CreateGoal(ctx context.Context, userID uuid.UUID, title string, description string, deadline *string) (*model.Goal, error)
+	CreateGoal(ctx context.Context, userID uuid.UUID, nickname string, title string, description string, deadline *string) (*model.Goal, error)
 	GetTodosByGoalID(ctx context.Context, goalID uuid.UUID) ([]model.Todo, error)
 }
 
@@ -30,10 +30,10 @@ func (r *sqlGoalRepository) GetAllGoals(ctx context.Context, userID *uuid.UUID) 
 	var args []interface{}
 
 	if userID != nil {
-		query = "SELECT id, user_id, title, COALESCE(description, ''), deadline, created_at, updated_at FROM goals WHERE user_id = $1 ORDER BY created_at DESC"
+		query = "SELECT id, user_id, COALESCE(nickname, ''), title, COALESCE(description, ''), deadline, created_at, updated_at FROM goals WHERE user_id = $1 ORDER BY created_at DESC"
 		args = append(args, *userID)
 	} else {
-		query = "SELECT id, user_id, title, COALESCE(description, ''), deadline, created_at, updated_at FROM goals ORDER BY created_at DESC"
+		query = "SELECT id, user_id, COALESCE(nickname, ''), title, COALESCE(description, ''), deadline, created_at, updated_at FROM goals ORDER BY created_at DESC"
 	}
 
 	rows, err := r.db.QueryContext(ctx, query, args...)
@@ -46,7 +46,7 @@ func (r *sqlGoalRepository) GetAllGoals(ctx context.Context, userID *uuid.UUID) 
 	for rows.Next() {
 		var g model.Goal
 		var deadlineNull sql.NullTime
-		if err := rows.Scan(&g.ID, &g.UserID, &g.Title, &g.Description, &deadlineNull, &g.CreatedAt, &g.UpdatedAt); err != nil {
+		if err := rows.Scan(&g.ID, &g.UserID, &g.Nickname, &g.Title, &g.Description, &deadlineNull, &g.CreatedAt, &g.UpdatedAt); err != nil {
 			return nil, err
 		}
 		if deadlineNull.Valid {
@@ -65,9 +65,9 @@ func (r *sqlGoalRepository) GetAllGoals(ctx context.Context, userID *uuid.UUID) 
 func (r *sqlGoalRepository) GetGoalByID(ctx context.Context, id uuid.UUID) (*model.Goal, error) {
 	var g model.Goal
 	var deadlineNull sql.NullTime
-	query := "SELECT id, user_id, title, COALESCE(description, ''), deadline, created_at, updated_at FROM goals WHERE id = $1"
+	query := "SELECT id, user_id, COALESCE(nickname, ''), title, COALESCE(description, ''), deadline, created_at, updated_at FROM goals WHERE id = $1"
 	err := r.db.QueryRowContext(ctx, query, id).Scan(
-		&g.ID, &g.UserID, &g.Title, &g.Description, &deadlineNull, &g.CreatedAt, &g.UpdatedAt,
+		&g.ID, &g.UserID, &g.Nickname, &g.Title, &g.Description, &deadlineNull, &g.CreatedAt, &g.UpdatedAt,
 	)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrNotFound
@@ -89,7 +89,7 @@ func (r *sqlGoalRepository) GetGoalByID(ctx context.Context, id uuid.UUID) (*mod
 	return &g, nil
 }
 
-func (r *sqlGoalRepository) CreateGoal(ctx context.Context, userID uuid.UUID, title string, description string, deadline *string) (*model.Goal, error) {
+func (r *sqlGoalRepository) CreateGoal(ctx context.Context, userID uuid.UUID, nickname string, title string, description string, deadline *string) (*model.Goal, error) {
 	var g model.Goal
 	var deadlineTime *time.Time
 	if deadline != nil && *deadline != "" {
@@ -100,13 +100,13 @@ func (r *sqlGoalRepository) CreateGoal(ctx context.Context, userID uuid.UUID, ti
 	}
 
 	query := `
-		INSERT INTO goals (user_id, title, description, deadline)
-		VALUES ($1, $2, $3, $4)
-		RETURNING id, user_id, title, COALESCE(description, ''), deadline, created_at, updated_at
+		INSERT INTO goals (user_id, nickname, title, description, deadline)
+		VALUES ($1, $2, $3, $4, $5)
+		RETURNING id, user_id, COALESCE(nickname, ''), title, COALESCE(description, ''), deadline, created_at, updated_at
 	`
 	var deadlineNull sql.NullTime
-	err := r.db.QueryRowContext(ctx, query, userID, title, description, deadlineTime).Scan(
-		&g.ID, &g.UserID, &g.Title, &g.Description, &deadlineNull, &g.CreatedAt, &g.UpdatedAt,
+	err := r.db.QueryRowContext(ctx, query, userID, nickname, title, description, deadlineTime).Scan(
+		&g.ID, &g.UserID, &g.Nickname, &g.Title, &g.Description, &deadlineNull, &g.CreatedAt, &g.UpdatedAt,
 	)
 	if err != nil {
 		return nil, err
